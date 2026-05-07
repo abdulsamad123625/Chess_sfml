@@ -3,6 +3,12 @@
 #include <array>
 
 namespace chess {
+namespace {
+// Compensates for font baseline so fallback glyph appears visually centered in square.
+constexpr float kGlyphVerticalCenteringOffset = 8.f;
+constexpr float kDragHalfScale = 0.45f;
+constexpr float kDragScale = 0.9f;
+}
 
 Renderer::Renderer()
     : m_light(colorFromHex(0xF0D9B5)),
@@ -204,7 +210,7 @@ void Renderer::drawPieceGlyph(sf::RenderTarget& target, const int piece, const s
     }
     t.setString(std::string(1, c));
     const auto lb = t.getLocalBounds();
-    t.setPosition({bounds.left + (bounds.width - lb.size.x) * 0.5f, bounds.top + (bounds.height - lb.size.y) * 0.5f - 8.f});
+    t.setPosition({bounds.left + (bounds.width - lb.size.x) * 0.5f, bounds.top + (bounds.height - lb.size.y) * 0.5f - kGlyphVerticalCenteringOffset});
     target.draw(t);
 }
 
@@ -233,7 +239,7 @@ void Renderer::drawPieces(sf::RenderTarget& target, const engine::Board& board, 
     }
 
     if (state.dragging && state.dragPiece != engine::Empty) {
-        sf::FloatRect dragRect(state.dragPosition.x - m_squareSize * 0.45f, state.dragPosition.y - m_squareSize * 0.45f, m_squareSize * 0.9f, m_squareSize * 0.9f);
+        sf::FloatRect dragRect(state.dragPosition.x - m_squareSize * kDragHalfScale, state.dragPosition.y - m_squareSize * kDragHalfScale, m_squareSize * kDragScale, m_squareSize * kDragScale);
         const auto texIt = m_pieceTextures.find(state.dragPiece);
         if (texIt != m_pieceTextures.end()) {
             sf::Sprite sprite(texIt->second);

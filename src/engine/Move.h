@@ -29,7 +29,7 @@ struct Move {
     MoveFlag flags = MoveFlag::Quiet;
 
     [[nodiscard]] bool isValid() const { return from >= 0 && to >= 0; }
-    [[nodiscard]] bool isCapture() const { return hasFlag(flags, MoveFlag::Capture) || hasFlag(flags, MoveFlag::EnPassant); }
+    [[nodiscard]] bool isCapture() const { return hasFlag(flags, MoveFlag::Capture); }
     [[nodiscard]] bool isPromotion() const { return hasFlag(flags, MoveFlag::Promotion); }
     [[nodiscard]] std::string toUci() const;
 

@@ -135,8 +135,14 @@ bool Rules::isInsufficientMaterial(const Board& board) {
     int blackBishops = 0;
     int whiteKnights = 0;
     int blackKnights = 0;
+    int whiteBishopDark = 0;
+    int whiteBishopLight = 0;
+    int blackBishopDark = 0;
+    int blackBishopLight = 0;
 
-    for (const int piece : board.squares()) {
+    const auto& squares = board.squares();
+    for (int sq = 0; sq < 64; ++sq) {
+        const int piece = squares[sq];
         switch (piece) {
             case WhitePawn:
             case BlackPawn:
@@ -145,12 +151,26 @@ bool Rules::isInsufficientMaterial(const Board& board) {
             case WhiteQueen:
             case BlackQueen:
                 return false;
-            case WhiteBishop:
+            case WhiteBishop: {
                 ++whiteBishops;
+                const bool dark = ((sq / 8 + sq % 8) % 2) != 0;
+                if (dark) {
+                    ++whiteBishopDark;
+                } else {
+                    ++whiteBishopLight;
+                }
                 break;
-            case BlackBishop:
+            }
+            case BlackBishop: {
                 ++blackBishops;
+                const bool dark = ((sq / 8 + sq % 8) % 2) != 0;
+                if (dark) {
+                    ++blackBishopDark;
+                } else {
+                    ++blackBishopLight;
+                }
                 break;
+            }
             case WhiteKnight:
                 ++whiteKnights;
                 break;
@@ -164,13 +184,26 @@ bool Rules::isInsufficientMaterial(const Board& board) {
 
     const int whiteMinor = whiteBishops + whiteKnights;
     const int blackMinor = blackBishops + blackKnights;
-    if (whiteMinor == 0 && blackMinor == 0) return true;
-    if (whiteMinor <= 1 && blackMinor <= 1) return true;
+    const int totalMinor = whiteMinor + blackMinor;
+
+    if (totalMinor == 0) {
+        return true;
+    }
+    if (totalMinor == 1) {
+        return true;
+    }
+
+    if (whiteKnights == 0 && blackKnights == 0 && whiteBishops == 1 && blackBishops == 1) {
+        const bool whiteDark = whiteBishopDark == 1;
+        const bool blackDark = blackBishopDark == 1;
+        return whiteDark == blackDark;
+    }
 
     return false;
 }
 
 bool Rules::isDrawByFiftyMove(const Board& board) {
+    // Threshold reached (or exceeded due to continued play) after 100 half-moves.
     return board.halfmoveClock() >= 100;
 }
 

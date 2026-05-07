@@ -1,4 +1,5 @@
 #include "Move.h"
+#include "Board.h"
 
 #include <cctype>
 
@@ -36,20 +37,20 @@ std::string Move::toUci() const {
     if (isPromotion()) {
         char suffix = 'q';
         switch (promotionPiece) {
-            case 2:
-            case -2:
+            case WhiteKnight:
+            case BlackKnight:
                 suffix = 'n';
                 break;
-            case 3:
-            case -3:
+            case WhiteBishop:
+            case BlackBishop:
                 suffix = 'b';
                 break;
-            case 4:
-            case -4:
+            case WhiteRook:
+            case BlackRook:
                 suffix = 'r';
                 break;
-            case 5:
-            case -5:
+            case WhiteQueen:
+            case BlackQueen:
             default:
                 suffix = 'q';
                 break;

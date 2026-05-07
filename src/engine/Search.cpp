@@ -16,7 +16,7 @@ constexpr int kMateScore = 200000;
 constexpr int kInfinity = 1000000;
 
 int pieceValue(const int pieceAbs) {
-    constexpr std::array<int, 7> values = {0, 100, 300, 320, 500, 900, 20000};
+    constexpr std::array<int, 7> values = {0, 100, 320, 330, 500, 900, 20000};
     return values[pieceAbs];
 }
 
@@ -64,7 +64,7 @@ SearchResult Search::findBestMove(Board& board, const int maxDepth, const int ti
             if (!board.makeMove(move)) {
                 continue;
             }
-            const int score = -alphaBeta(board, depth - 1, -beta, -alpha);
+            const int score = -alphaBeta(board, depth - 1, -beta, -alpha, 1);
             board.unmakeMove();
 
             if (m_stop) {
@@ -93,7 +93,7 @@ SearchResult Search::findBestMove(Board& board, const int maxDepth, const int ti
     return result;
 }
 
-int Search::alphaBeta(Board& board, const int depth, int alpha, const int beta) {
+int Search::alphaBeta(Board& board, const int depth, int alpha, const int beta, const int ply) {
     if (outOfTime()) {
         m_stop = true;
         return 0;
@@ -112,7 +112,7 @@ int Search::alphaBeta(Board& board, const int depth, int alpha, const int beta) 
     auto moves = MoveGen::generateLegalMoves(board);
     if (moves.empty()) {
         if (Rules::isInCheck(board, board.whiteToMove())) {
-            return -kMateScore + (8 - depth);
+            return -kMateScore + ply;
         }
         return 0;
     }
@@ -126,7 +126,7 @@ int Search::alphaBeta(Board& board, const int depth, int alpha, const int beta) 
         if (!board.makeMove(move)) {
             continue;
         }
-        const int score = -alphaBeta(board, depth - 1, -beta, -alpha);
+        const int score = -alphaBeta(board, depth - 1, -beta, -alpha, ply + 1);
         board.unmakeMove();
 
         if (m_stop) {

@@ -23,7 +23,7 @@ public:
     SearchResult findBestMove(Board& board, int maxDepth, int timeMs);
 
 private:
-    int alphaBeta(Board& board, int depth, int alpha, int beta);
+    int alphaBeta(Board& board, int depth, int alpha, int beta, int ply);
     int quiescence(Board& board, int alpha, int beta);
     int scoreMove(const Board& board, const Move& move) const;
     bool outOfTime() const;

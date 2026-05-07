@@ -4,8 +4,15 @@
 #include "engine/Rules.h"
 
 #include <algorithm>
+#include <array>
+#include <cstdlib>
 
 namespace chess {
+namespace {
+// Balanced defaults for responsive casual play on typical desktop hardware.
+constexpr int kDefaultAiDepth = 5;
+constexpr int kDefaultAiTimeMs = 750;
+}
 
 GameApp::GameApp()
     : m_window(sf::VideoMode({1280u, 720u}), "Chess SFML", sf::Style::Default),
@@ -167,7 +174,8 @@ void GameApp::handleEvent(const sf::Event& event) {
                         continue;
                     }
 
-                    const int wantedAbs = (i == 0 ? engine::WhiteQueen : i == 1 ? engine::WhiteRook : i == 2 ? engine::WhiteBishop : engine::WhiteKnight);
+                    static constexpr std::array<int, 4> promotionChoice = {engine::WhiteQueen, engine::WhiteRook, engine::WhiteBishop, engine::WhiteKnight};
+                    const int wantedAbs = promotionChoice[i];
                     for (const auto& move : m_promotion.options) {
                         if (std::abs(move.promotionPiece) == wantedAbs) {
                             tryApplyMove(move);
@@ -272,7 +280,7 @@ void GameApp::update() {
         return;
     }
 
-    const auto result = m_search.findBestMove(m_board, 5, 750);
+    const auto result = m_search.findBestMove(m_board, kDefaultAiDepth, kDefaultAiTimeMs);
     if (result.bestMove.isValid()) {
         tryApplyMove(result.bestMove);
     }
