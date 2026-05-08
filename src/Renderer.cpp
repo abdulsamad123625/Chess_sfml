@@ -58,7 +58,7 @@ bool Renderer::initialize(const std::filesystem::path& assetsRoot) {
     };
 
     for (const auto& path : fontCandidates) {
-        if (m_font.loadFromFile(path.string())) {
+        if (m_font.openFromFile(path.string())) {
             m_fontLoaded = true;
             break;
         }

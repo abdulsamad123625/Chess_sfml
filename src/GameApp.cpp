@@ -235,7 +235,7 @@ void GameApp::handleEvent(const sf::Event& event) {
         }
     }
 
-    if (const auto* mouseMoved = event.getIf<sf::Event::MouseMoved>()) {
+    if (event.is<sf::Event::MouseMoved>()) {
         if (m_dragging) {
             m_dragPos = mouseVirtual;
             m_hoverSquare = squareFromVirtual(mouseVirtual);
