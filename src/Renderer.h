@@ -33,15 +33,15 @@ struct RenderState {
 };
 
 struct UiLayout {
-    sf::FloatRect boardRect{40.f, 40.f, 640.f, 640.f};
-    sf::FloatRect panelRect{720.f, 20.f, 540.f, 680.f};
-    sf::FloatRect newGameButton{760.f, 80.f, 460.f, 52.f};
-    sf::FloatRect aiToggleButton{760.f, 150.f, 460.f, 52.f};
+    sf::FloatRect boardRect{{40.f, 40.f}, {640.f, 640.f}};
+    sf::FloatRect panelRect{{720.f, 20.f}, {540.f, 680.f}};
+    sf::FloatRect newGameButton{{760.f, 80.f}, {460.f, 52.f}};
+    sf::FloatRect aiToggleButton{{760.f, 150.f}, {460.f, 52.f}};
     std::array<sf::FloatRect, 4> promotionButtons{
-        sf::FloatRect{430.f, 250.f, 100.f, 100.f},
-        sf::FloatRect{540.f, 250.f, 100.f, 100.f},
-        sf::FloatRect{650.f, 250.f, 100.f, 100.f},
-        sf::FloatRect{760.f, 250.f, 100.f, 100.f},
+        sf::FloatRect{{430.f, 250.f}, {100.f, 100.f}},
+        sf::FloatRect{{540.f, 250.f}, {100.f, 100.f}},
+        sf::FloatRect{{650.f, 250.f}, {100.f, 100.f}},
+        sf::FloatRect{{760.f, 250.f}, {100.f, 100.f}},
     };
 };
 

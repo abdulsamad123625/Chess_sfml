@@ -76,15 +76,15 @@ void Renderer::updateViewport(sf::RenderWindow& window, sf::View& view) const {
     const float windowRatio = static_cast<float>(sz.x) / static_cast<float>(sz.y);
     constexpr float targetRatio = 1280.f / 720.f;
 
-    sf::FloatRect viewport(0.f, 0.f, 1.f, 1.f);
+    sf::FloatRect viewport({0.f, 0.f}, {1.f, 1.f});
     if (windowRatio > targetRatio) {
         const float width = targetRatio / windowRatio;
-        viewport.left = (1.f - width) * 0.5f;
-        viewport.width = width;
+        viewport.position.x = (1.f - width) * 0.5f;
+        viewport.size.x = width;
     } else if (windowRatio < targetRatio) {
         const float height = windowRatio / targetRatio;
-        viewport.top = (1.f - height) * 0.5f;
-        viewport.height = height;
+        viewport.position.y = (1.f - height) * 0.5f;
+        viewport.size.y = height;
     }
     view.setViewport(viewport);
     window.setView(view);
@@ -95,8 +95,8 @@ int Renderer::squareAtPosition(const sf::Vector2f pos) const {
         return -1;
     }
 
-    const int file = static_cast<int>((pos.x - m_layout.boardRect.left) / m_squareSize);
-    const int rankFromTop = static_cast<int>((pos.y - m_layout.boardRect.top) / m_squareSize);
+    const int file = static_cast<int>((pos.x - m_layout.boardRect.position.x) / m_squareSize);
+    const int rankFromTop = static_cast<int>((pos.y - m_layout.boardRect.position.y) / m_squareSize);
     if (file < 0 || file > 7 || rankFromTop < 0 || rankFromTop > 7) {
         return -1;
     }
@@ -108,18 +108,20 @@ sf::FloatRect Renderer::squareRect(const int sq) const {
     const int file = sq % 8;
     const int rank = sq / 8;
     const int rankFromTop = 7 - rank;
-    return {m_layout.boardRect.left + file * m_squareSize, m_layout.boardRect.top + rankFromTop * m_squareSize, m_squareSize, m_squareSize};
+    return sf::FloatRect(
+        sf::Vector2f(m_layout.boardRect.position.x + file * m_squareSize, m_layout.boardRect.position.y + rankFromTop * m_squareSize),
+        sf::Vector2f(m_squareSize, m_squareSize));
 }
 
 void Renderer::drawBoardSquares(sf::RenderTarget& target, const engine::Board& board, const RenderState& state) const {
-    sf::RectangleShape bg({1280.f, 720.f});
+    sf::RectangleShape bg(sf::Vector2f(1280.f, 720.f));
     bg.setFillColor(m_bg);
     target.draw(bg);
 
     for (int sq = 0; sq < 64; ++sq) {
         auto rect = squareRect(sq);
-        sf::RectangleShape tile({rect.width, rect.height});
-        tile.setPosition({rect.left, rect.top});
+        sf::RectangleShape tile(sf::Vector2f(rect.size.x, rect.size.y));
+        tile.setPosition(sf::Vector2f(rect.position.x, rect.position.y));
 
         const int file = sq % 8;
         const int rank = sq / 8;
@@ -131,8 +133,8 @@ void Renderer::drawBoardSquares(sf::RenderTarget& target, const engine::Board& b
     if (state.lastMove.has_value()) {
         for (const int sq : {state.lastMove->from, state.lastMove->to}) {
             auto rect = squareRect(sq);
-            sf::RectangleShape h({rect.width, rect.height});
-            h.setPosition({rect.left, rect.top});
+            sf::RectangleShape h(sf::Vector2f(rect.size.x, rect.size.y));
+            h.setPosition(sf::Vector2f(rect.position.x, rect.position.y));
             h.setFillColor(m_lastMove);
             target.draw(h);
         }
@@ -140,23 +142,23 @@ void Renderer::drawBoardSquares(sf::RenderTarget& target, const engine::Board& b
 
     if (state.dragging && state.dragFrom >= 0) {
         auto rect = squareRect(state.dragFrom);
-        sf::RectangleShape h({rect.width, rect.height});
-        h.setPosition({rect.left, rect.top});
+        sf::RectangleShape h(sf::Vector2f(rect.size.x, rect.size.y));
+        h.setPosition(sf::Vector2f(rect.position.x, rect.position.y));
         h.setFillColor(m_selected);
         target.draw(h);
 
         for (const int targetSq : state.legalTargets) {
             auto tRect = squareRect(targetSq);
             sf::CircleShape dot(12.f);
-            dot.setPosition({tRect.left + tRect.width * 0.5f - 12.f, tRect.top + tRect.height * 0.5f - 12.f});
+            dot.setPosition(sf::Vector2f(tRect.position.x + tRect.size.x * 0.5f - 12.f, tRect.position.y + tRect.size.y * 0.5f - 12.f));
             dot.setFillColor(m_legal);
             target.draw(dot);
         }
 
         if (state.hoverSquare >= 0) {
             auto hr = squareRect(state.hoverSquare);
-            sf::RectangleShape hover({hr.width, hr.height});
-            hover.setPosition({hr.left, hr.top});
+            sf::RectangleShape hover(sf::Vector2f(hr.size.x, hr.size.y));
+            hover.setPosition(sf::Vector2f(hr.position.x, hr.position.y));
             hover.setFillColor(colorFromHex(0x90CAF9, 120));
             target.draw(hover);
         }
@@ -166,8 +168,8 @@ void Renderer::drawBoardSquares(sf::RenderTarget& target, const engine::Board& b
         const int kingSq = board.kingSquare(true);
         if (kingSq >= 0) {
             auto r = squareRect(kingSq);
-            sf::RectangleShape h({r.width, r.height});
-            h.setPosition({r.left, r.top});
+            sf::RectangleShape h(sf::Vector2f(r.size.x, r.size.y));
+            h.setPosition(sf::Vector2f(r.position.x, r.position.y));
             h.setFillColor(m_check);
             target.draw(h);
         }
@@ -176,8 +178,8 @@ void Renderer::drawBoardSquares(sf::RenderTarget& target, const engine::Board& b
         const int kingSq = board.kingSquare(false);
         if (kingSq >= 0) {
             auto r = squareRect(kingSq);
-            sf::RectangleShape h({r.width, r.height});
-            h.setPosition({r.left, r.top});
+            sf::RectangleShape h(sf::Vector2f(r.size.x, r.size.y));
+            h.setPosition(sf::Vector2f(r.position.x, r.position.y));
             h.setFillColor(m_check);
             target.draw(h);
         }
@@ -186,16 +188,14 @@ void Renderer::drawBoardSquares(sf::RenderTarget& target, const engine::Board& b
 
 void Renderer::drawPieceGlyph(sf::RenderTarget& target, const int piece, const sf::FloatRect bounds, const sf::Color color) const {
     if (!m_fontLoaded) {
-        sf::CircleShape fallback(bounds.width * 0.4f);
+        sf::CircleShape fallback(bounds.size.x * 0.4f);
         fallback.setFillColor(color);
-        fallback.setPosition({bounds.left + bounds.width * 0.1f, bounds.top + bounds.height * 0.1f});
+        fallback.setPosition(sf::Vector2f(bounds.position.x + bounds.size.x * 0.1f, bounds.position.y + bounds.size.y * 0.1f));
         target.draw(fallback);
         return;
     }
 
-    sf::Text t;
-    t.setFont(m_font);
-    t.setCharacterSize(44);
+    sf::Text t(m_font, "", 44);
     t.setFillColor(color);
 
     char c = '?';
@@ -210,7 +210,9 @@ void Renderer::drawPieceGlyph(sf::RenderTarget& target, const int piece, const s
     }
     t.setString(std::string(1, c));
     const auto lb = t.getLocalBounds();
-    t.setPosition({bounds.left + (bounds.width - lb.size.x) * 0.5f, bounds.top + (bounds.height - lb.size.y) * 0.5f - kGlyphVerticalCenteringOffset});
+    t.setPosition(sf::Vector2f(
+        bounds.position.x + (bounds.size.x - lb.size.x) * 0.5f,
+        bounds.position.y + (bounds.size.y - lb.size.y) * 0.5f - kGlyphVerticalCenteringOffset));
     target.draw(t);
 }
 
@@ -230,8 +232,8 @@ void Renderer::drawPieces(sf::RenderTarget& target, const engine::Board& board, 
         if (texIt != m_pieceTextures.end()) {
             sf::Sprite sprite(texIt->second);
             const auto texSize = texIt->second.getSize();
-            sprite.setScale({rect.width / texSize.x, rect.height / texSize.y});
-            sprite.setPosition({rect.left, rect.top});
+            sprite.setScale(sf::Vector2f(rect.size.x / texSize.x, rect.size.y / texSize.y));
+            sprite.setPosition(sf::Vector2f(rect.position.x, rect.position.y));
             target.draw(sprite);
         } else {
             drawPieceGlyph(target, piece, rect, piece > 0 ? colorFromHex(0xFAFAFA) : colorFromHex(0x111111));
@@ -239,13 +241,15 @@ void Renderer::drawPieces(sf::RenderTarget& target, const engine::Board& board, 
     }
 
     if (state.dragging && state.dragPiece != engine::Empty) {
-        sf::FloatRect dragRect(state.dragPosition.x - m_squareSize * kDragHalfScale, state.dragPosition.y - m_squareSize * kDragHalfScale, m_squareSize * kDragScale, m_squareSize * kDragScale);
+        sf::FloatRect dragRect(
+            sf::Vector2f(state.dragPosition.x - m_squareSize * kDragHalfScale, state.dragPosition.y - m_squareSize * kDragHalfScale),
+            sf::Vector2f(m_squareSize * kDragScale, m_squareSize * kDragScale));
         const auto texIt = m_pieceTextures.find(state.dragPiece);
         if (texIt != m_pieceTextures.end()) {
             sf::Sprite sprite(texIt->second);
             const auto texSize = texIt->second.getSize();
-            sprite.setScale({dragRect.width / texSize.x, dragRect.height / texSize.y});
-            sprite.setPosition({dragRect.left, dragRect.top});
+            sprite.setScale(sf::Vector2f(dragRect.size.x / texSize.x, dragRect.size.y / texSize.y));
+            sprite.setPosition(sf::Vector2f(dragRect.position.x, dragRect.position.y));
             target.draw(sprite);
         } else {
             drawPieceGlyph(target, state.dragPiece, dragRect, state.dragPiece > 0 ? colorFromHex(0xFAFAFA) : colorFromHex(0x111111));
@@ -259,33 +263,31 @@ void Renderer::drawCoordinates(sf::RenderTarget& target) const {
     }
 
     for (int i = 0; i < 8; ++i) {
-        sf::Text file;
-        file.setFont(m_font);
-        file.setCharacterSize(14);
+        sf::Text file(m_font, std::string(1, static_cast<char>('a' + i)), 14);
         file.setFillColor(colorFromHex(0xDDDDDD));
-        file.setString(std::string(1, static_cast<char>('a' + i)));
-        file.setPosition({m_layout.boardRect.left + i * m_squareSize + m_squareSize - 14.f, m_layout.boardRect.top + m_layout.boardRect.height - 18.f});
+        file.setPosition(sf::Vector2f(
+            m_layout.boardRect.position.x + i * m_squareSize + m_squareSize - 14.f,
+            m_layout.boardRect.position.y + m_layout.boardRect.size.y - 18.f));
         target.draw(file);
 
-        sf::Text rank;
-        rank.setFont(m_font);
-        rank.setCharacterSize(14);
+        sf::Text rank(m_font, std::to_string(8 - i), 14);
         rank.setFillColor(colorFromHex(0xDDDDDD));
-        rank.setString(std::to_string(8 - i));
-        rank.setPosition({m_layout.boardRect.left + 4.f, m_layout.boardRect.top + i * m_squareSize + 2.f});
+        rank.setPosition(sf::Vector2f(
+            m_layout.boardRect.position.x + 4.f,
+            m_layout.boardRect.position.y + i * m_squareSize + 2.f));
         target.draw(rank);
     }
 }
 
 void Renderer::drawPanel(sf::RenderTarget& target, const RenderState& state) const {
-    sf::RectangleShape panel({m_layout.panelRect.width, m_layout.panelRect.height});
-    panel.setPosition({m_layout.panelRect.left, m_layout.panelRect.top});
+    sf::RectangleShape panel(sf::Vector2f(m_layout.panelRect.size.x, m_layout.panelRect.size.y));
+    panel.setPosition(sf::Vector2f(m_layout.panelRect.position.x, m_layout.panelRect.position.y));
     panel.setFillColor(m_panel);
     target.draw(panel);
 
     const auto drawButton = [&](const sf::FloatRect& rect, const sf::Color fill) {
-        sf::RectangleShape b({rect.width, rect.height});
-        b.setPosition({rect.left, rect.top});
+        sf::RectangleShape b(sf::Vector2f(rect.size.x, rect.size.y));
+        b.setPosition(sf::Vector2f(rect.position.x, rect.position.y));
         b.setFillColor(fill);
         target.draw(b);
     };
@@ -298,12 +300,9 @@ void Renderer::drawPanel(sf::RenderTarget& target, const RenderState& state) con
     }
 
     auto drawText = [&](const std::string& text, const float x, const float y, const int size = 22, const sf::Color color = sf::Color::White) {
-        sf::Text t;
-        t.setFont(m_font);
-        t.setString(text);
-        t.setCharacterSize(size);
+        sf::Text t(m_font, text, static_cast<unsigned int>(size));
         t.setFillColor(color);
-        t.setPosition({x, y});
+        t.setPosition(sf::Vector2f(x, y));
         target.draw(t);
     };
 
@@ -328,12 +327,12 @@ void Renderer::drawPromotionOverlay(sf::RenderTarget& target, const RenderState&
         return;
     }
 
-    sf::RectangleShape overlay({1280.f, 720.f});
+    sf::RectangleShape overlay(sf::Vector2f(1280.f, 720.f));
     overlay.setFillColor(colorFromHex(0x000000, 160));
     target.draw(overlay);
 
-    sf::RectangleShape panel({500.f, 180.f});
-    panel.setPosition({390.f, 220.f});
+    sf::RectangleShape panel(sf::Vector2f(500.f, 180.f));
+    panel.setPosition(sf::Vector2f(390.f, 220.f));
     panel.setFillColor(colorFromHex(0x1F2937));
     target.draw(panel);
 
@@ -341,8 +340,8 @@ void Renderer::drawPromotionOverlay(sf::RenderTarget& target, const RenderState&
 
     for (int i = 0; i < 4; ++i) {
         const auto& rect = m_layout.promotionButtons[i];
-        sf::RectangleShape choice({rect.width, rect.height});
-        choice.setPosition({rect.left, rect.top});
+        sf::RectangleShape choice(sf::Vector2f(rect.size.x, rect.size.y));
+        choice.setPosition(sf::Vector2f(rect.position.x, rect.position.y));
         choice.setFillColor(colorFromHex(0x374151));
         target.draw(choice);
 
@@ -350,12 +349,9 @@ void Renderer::drawPromotionOverlay(sf::RenderTarget& target, const RenderState&
     }
 
     if (m_fontLoaded) {
-        sf::Text label;
-        label.setFont(m_font);
-        label.setCharacterSize(24);
+        sf::Text label(m_font, "Choose promotion", 24);
         label.setFillColor(sf::Color::White);
-        label.setString("Choose promotion");
-        label.setPosition({540.f, 230.f});
+        label.setPosition(sf::Vector2f(540.f, 230.f));
         target.draw(label);
     }
 }

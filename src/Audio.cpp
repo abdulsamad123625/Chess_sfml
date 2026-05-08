@@ -25,9 +25,13 @@ void Audio::play(const std::string& key) {
     if (it == m_buffers.end()) {
         return;
     }
-    m_sound.stop();
-    m_sound.setBuffer(it->second);
-    m_sound.play();
+    if (!m_sound.has_value()) {
+        m_sound.emplace(it->second);
+    } else {
+        m_sound->stop();
+        m_sound->setBuffer(it->second);
+    }
+    m_sound->play();
 }
 
 void Audio::playMove() { play("move"); }

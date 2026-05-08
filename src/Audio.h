@@ -3,6 +3,7 @@
 #include <SFML/Audio.hpp>
 
 #include <filesystem>
+#include <optional>
 #include <unordered_map>
 
 namespace chess {
@@ -21,7 +22,7 @@ private:
     void play(const std::string& key);
 
     std::unordered_map<std::string, sf::SoundBuffer> m_buffers;
-    sf::Sound m_sound;
+    std::optional<sf::Sound> m_sound;
 };
 
 } // namespace chess

@@ -77,8 +77,8 @@ int GameApp::squareFromVirtual(const sf::Vector2f& pos) const {
         return -1;
     }
     constexpr float square = 80.f;
-    const int file = static_cast<int>((pos.x - boardRect.left) / square);
-    const int rankFromTop = static_cast<int>((pos.y - boardRect.top) / square);
+    const int file = static_cast<int>((pos.x - boardRect.position.x) / square);
+    const int rankFromTop = static_cast<int>((pos.y - boardRect.position.y) / square);
     if (file < 0 || file > 7 || rankFromTop < 0 || rankFromTop > 7) {
         return -1;
     }
